@@ -123,22 +123,53 @@
 
 
   /* ---------- Ghibli still backdrops (one per page) ---------- */
-  .photo { position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 1.4s;
-           background-size: cover; background-position: center; }
-  .photo::after { content: ""; position: absolute; inset: 0; }
-  .ph1 { background-image: url(images/ghibli-stills/totoro01.jpg); background-position: 30% center; }
-  .ph2 { background-image: url(images/ghibli-stills/howl05.jpg);   background-position: 55% center; }
-  .ph3 { background-image: url(images/ghibli-stills/chihiro11.jpg); background-position: 50% center; }
-  .ph4 { background-image: url(images/ghibli-stills/totoro24.jpg); background-position: 60% center; }
-  .ph1::after { background: linear-gradient(180deg, rgba(255,249,232,.05), rgba(255,249,232,.30)); }
-  .ph2::after { background: linear-gradient(180deg, rgba(255,190,120,.18), rgba(255,150,90,.32)); }
-  .ph3::after { background: linear-gradient(180deg, rgba(20,20,70,.35), rgba(20,20,70,.55)); }
-  .ph4::after { background: linear-gradient(180deg, rgba(255,249,232,.05), rgba(255,249,232,.28)); }
-  body[data-page="p1"] .ph1, body[data-page="p2"] .ph2, body[data-page="p3"] .ph3, body[data-page="p4"] .ph4 { opacity: 1; }
+  .photo { position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 1.4s; overflow: hidden; }
+  .photo::after { content: ""; position: absolute; inset: 0;
+                  background: var(--ov), var(--img) var(--pos, center) / cover no-repeat; }
+  .ph1 { --img: url(images/ghibli-stills/totoro01.jpg); --pos: 30% center; --ov: linear-gradient(180deg, rgba(255,249,232,.05), rgba(255,249,232,.30)); }
+  .ph2 { --img: url(images/ghibli-stills/howl05.jpg);   --pos: 55% center; --ov: linear-gradient(180deg, rgba(255,190,120,.18), rgba(255,150,90,.32)); }
+  .ph3 { --img: url(images/ghibli-stills/chihiro11.jpg); --pos: 50% center; --ov: linear-gradient(180deg, rgba(20,20,70,.35), rgba(20,20,70,.55)); }
+  .ph4 { --img: url(images/ghibli-stills/totoro24.jpg); --pos: 60% center; --ov: linear-gradient(180deg, rgba(255,249,232,.05), rgba(255,249,232,.28)); }
+  /* portrait phones: show the whole picture (no cropping) near the top; a blurred copy fills the rest */
+  @media (orientation: portrait) {
+    .photo::before { content: ""; position: absolute; inset: -30px; background: var(--img) center / cover no-repeat; filter: blur(22px) saturate(1.1); }
+    .photo::after { background: var(--ov), var(--img) center 6vh / 100% auto no-repeat; }
+  }
+  body[data-page="p1"] .ph1, body[data-page="p2"] .ph2, body[data-page="p3"] .ph3, body[data-page="p4"] .ph4, body[data-page="p5"] .ph4, body[data-page="p6"] .ph4, body[data-page="p7"] .ph2 { opacity: 1; }
   .hill, .cloud { display: none; }
   .card { background: rgba(255,249,232,.88); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
           border-color: rgba(232,217,168,.95); }
   body[data-page="p3"] .card { background: rgba(255,249,232,.92); }
+
+  /* ---------- quiz ---------- */
+  .opts { display: grid; gap: 12px; margin-top: 14px; }
+  .opt { margin: 0; text-align: left; background: #fff; color: var(--ink); border: 3px solid #e8d9a8;
+         box-shadow: 0 4px 0 rgba(120,150,90,.3); font-size: clamp(1.05rem, 4.4vw, 1.3rem); padding: .6em 1em; }
+  .opt:active { box-shadow: 0 1px 0 rgba(120,150,90,.3); }
+  .opt.right { background: #d6f0cf; border-color: var(--leaf); }
+  .opt.wrong { background: #fde0d6; border-color: #d2603a; animation: shake .4s; }
+  .opts.done .opt { pointer-events: none; }
+  .opts.done .opt:not(.right):not(.wrong) { opacity: .55; }
+  @keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+  .hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; margin: 4px 0 8px; }
+  .hand:empty { display: none; }
+  .grp { display: flex; gap: 2px; }
+  .tile { width: clamp(17px, 5.2vw, 26px); padding: 3px 0 2px; border: 2px solid #b9a77a; border-bottom-width: 4px; border-radius: 5px;
+          background: #fffdf3; font-weight: 900; line-height: 1.15; text-align: center; font-size: clamp(.75rem, 3.2vw, 1.05rem); }
+  .tile small { display: block; font-size: .7em; }
+  .t-m { color: #c0392b; } .t-p { color: #2a6fb0; } .t-s { color: #2f8a46; }
+  .game { padding: 14px 12px 18px; }
+  .gstat { font-size: clamp(1rem, 4.2vw, 1.25rem); font-weight: 900; line-height: 1.5; }
+  .stage { position: relative; width: 100%; max-width: 340px; margin: 6px auto 0; }
+  #pc { display: block; width: 100%; height: auto; border-radius: 16px; border: 3px solid #6b4a2b; touch-action: manipulation; }
+  .gpop { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%) scale(.4); opacity: 0; pointer-events: none;
+          font-size: clamp(2.6rem, 14vw, 4rem); font-weight: 900; color: #ffe27a; white-space: nowrap;
+          text-shadow: 0 3px 0 #b3541e, 0 0 18px rgba(255,200,80,.9), 0 0 4px #000; transition: transform .35s cubic-bezier(.3,1.7,.5,1), opacity .25s; }
+  .gpop.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  .game button.next { margin-top: 12px; }
+  .game button:disabled { opacity: .5; animation: none; }
+  .qno { font-size: .95rem; font-weight: 900; color: var(--leaf); letter-spacing: .1em; }
+  .feedback { min-height: 2.2em; }
 
   @media (max-height: 560px) {
     .card { padding: 12px 18px 16px; }
@@ -193,11 +224,44 @@
   </div>
 </section>
 
-<!-- Page 4 (placeholder for the next step) -->
+<!-- Page 4: quiz intro -->
 <section class="page" id="p4">
   <div class="card">
     <h1>我就知道!</h1>
-    <p class="sub">下一關,敬請期待…</p>
+    <p class="big">來玩個小遊戲吧 🎮</p>
+    <p class="sub">先看看你有沒有用心記住<br>我們美好的回憶 💕</p>
+    <button class="next" data-go="p5">開始答題 ✏️</button>
+  </div>
+</section>
+
+<!-- Page 5: quiz -->
+<section class="page" id="p5">
+  <div class="card" id="quiz">
+    <div class="qno" id="qno"></div>
+    <p class="big" id="qtext"></p>
+    <div class="hand" id="hand"></div>
+    <div class="opts" id="opts"></div>
+    <p class="feedback" id="fb"></p>
+    <button class="next" id="qnext" style="display:none"></button>
+  </div>
+</section>
+
+<!-- Page 6: result -->
+<section class="page" id="p6">
+  <div class="card">
+    <h1>答對 <span id="score">0</span> / <span id="total">0</span> 題</h1>
+    <p class="big">恭喜你獲得<br><span class="accent" id="marbles">0</span> 顆彈珠 🔮</p>
+    <button class="next" id="claim">領取生日禮金 🧧</button>
+  </div>
+</section>
+
+<!-- Page 7: marble (pachinko) game -->
+<section class="page" id="p7">
+  <div class="card game">
+    <p class="gstat" id="gstat"></p>
+    <div class="stage"><canvas id="pc"></canvas><div class="gpop" id="gpop"></div></div>
+    <button class="next" id="shoot">發射 🔮</button>
+    <p class="big accent" id="gend"></p>
   </div>
 </section>
 
@@ -240,7 +304,7 @@
   function go(id) {
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
     document.body.dataset.page = id;
-    document.body.dataset.scene = {p1:'day', p2:'warm', p3:'night', p4:'day'}[id];
+    document.body.dataset.scene = {p1:'day', p2:'warm', p3:'night', p4:'day', p5:'day', p6:'day', p7:'warm'}[id];
     if (id === 'p2') confetti(40);
   }
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
@@ -259,6 +323,172 @@
     confetti(120);
     go('p4');
   });
+
+  // ---- quiz (add more questions here; answer = index of the right option) ----
+  const TOTAL = 10;
+  const questions = [
+    { q: '我們一起去的最後城市是?', opts: ['日本北海道', '柬埔寨金邊', '中國北京', '泰國曼谷'], answer: 0 },
+    { q: '我們最後一個一起去電影院看的電影是什麼?', opts: ['蜘蛛人:重生日', '泥面人', '復仇者聯盟4:終局之戰', '角頭:蠍子哥'], answer: 1 },
+    { q: '你老公的生日是民國幾年?', opts: ['83年', '82年', '84年', '86年'], answer: 0 },
+    { q: '你老公摩托車車牌是?', opts: ['087-JAS', 'NNB-119', '186-MTP', 'BTC-100'], answer: 2 },
+    { q: '當初求婚地點為?', opts: ['柬埔寨', '日本', '巴黎', '泰國'], answer: 3 },
+    { q: '結婚登記是誰來當證婚人?', opts: ['Leo & 虎妹', 'Ezra & Cassie', 'David & Ron', '根本沒人要來'], answer: 1 },
+    { q: '我們打算幾歲生小孩?', opts: ['32歲', '33歲', '你自己慢慢生', '35歲'], answer: 2 },
+    { q: '跟你認識之後,你老公換過幾家公司?', opts: ['3間', '2間', '沒換過', '4間'], answer: 1 },
+    { q: '麻將聽牌題(16張):這副牌聽什麼?', hand: [['m',[2,3,4]], ['s',[6,7,8]], ['p',[1,1,1,2,3,4,5,6,7,8]]],
+      opts: ['2、5、8 筒', '3、6、9 筒', '2、3、5、6、8、9 筒', '1、4、7 筒'], answer: 2 },
+    { q: '最後一題:我有多愛你?', all: true, opts: ['比北海道的雪還多', '比台北 101 還高', '比泰國的芒果糯米飯還甜', '以上皆是'] },
+  ];
+  let qi = 0, score = 0;   // score = number of correct answers (drives what comes next)
+  const $ = id => document.getElementById(id);
+  function showQuestion() {
+    const it = questions[qi];
+    $('qno').textContent = `第 ${qi + 1} 題 / ${TOTAL}`;
+    $('qtext').textContent = it.q;
+    $('fb').textContent = '';
+    $('qnext').style.display = 'none';
+    const hand = $('hand'); hand.innerHTML = '';
+    (it.hand || []).forEach(([suit, ns]) => {
+      const g = document.createElement('div'); g.className = 'grp';
+      ns.forEach(n => { const t = document.createElement('div'); t.className = 'tile t-' + suit;
+        t.innerHTML = `${n}<small>${{m:'萬', p:'筒', s:'條'}[suit]}</small>`; g.appendChild(t); });
+      hand.appendChild(g);
+    });
+    const box = $('opts'); box.innerHTML = ''; box.classList.remove('done');
+    it.opts.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt'; b.textContent = `${i + 1}. ${t}`;
+      b.addEventListener('click', () => {
+        if (box.classList.contains('done')) return;
+        box.classList.add('done');                       // one try per question, then move on
+        const ok = it.all || i === it.answer;            // it.all = every choice counts as correct
+        if (ok) { score++; confetti(it.all ? 120 : 70); }
+        else { b.classList.add('wrong'); }
+        (it.all ? b : box.children[it.answer]).classList.add('right');
+        $('fb').textContent = it.all ? '全部都對!因為我愛你比這些都還要多 ❤️'
+          : ok ? '答對了!你有用心記住 🥰' : `答錯囉~ 正確答案是「${it.opts[it.answer]}」😝`;
+        const n = $('qnext'); n.style.display = '';
+        n.textContent = qi + 1 < questions.length ? '下一題 ➡️' : '看結果 🎁';
+      });
+      box.appendChild(b);
+    });
+  }
+  $('qnext').addEventListener('click', () => {
+    if (qi + 1 < questions.length) { qi++; showQuestion(); return; }
+    $('score').textContent = score;
+    $('total').textContent = questions.length;
+    $('marbles').textContent = score;
+    go('p6');
+  });
+  showQuestion();
+
+  // ---- marble (pachinko) game: marbles = number of correct answers ----
+  const PRIZES = [500, 100, 300, 200, 1000, 100, 300, 200, 500];   // bottom pockets, left → right (edit freely)
+  const PCOLORS = { 100:'#7cc06b', 200:'#4fb3c9', 300:'#6c8fe0', 500:'#c77ad8', 1000:'#f0a53a' };
+  const GW = 340, GH = 480, BR = 7, PR = 4, BIN_W = GW / PRIZES.length, BIN_TOP = 420;
+  const cv = $('pc'), cx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = GW * dpr; cv.height = GH * dpr; cx.scale(dpr, dpr);
+  const pegs = [];
+  for (let r = 0; r < 8; r++) {
+    const y = 92 + r * 40, odd = r % 2;
+    if (!odd) for (let i = 1; i < PRIZES.length; i++) pegs.push({ x: i * BIN_W, y, r: PR });
+    else      for (let i = 0; i < PRIZES.length; i++) pegs.push({ x: (i + .5) * BIN_W, y, r: PR });
+  }
+  const dividers = [];
+  for (let i = 1; i < PRIZES.length; i++) for (let y = BIN_TOP + 8; y <= GH - 6; y += 11) dividers.push({ x: i * BIN_W, y, r: 3 });
+  const solids = pegs.concat(dividers);
+
+  let g = { left: 0, total: 0, ball: null, busy: false, flash: -1, t: 0, running: false };
+  function initGame() {
+    g.left = score; g.total = 0; g.ball = null; g.busy = false; g.flash = -1;
+    $('gend').textContent = ''; $('shoot').style.display = ''; $('shoot').disabled = false;
+    updateStat();
+    if (!g.running) { g.running = true; last = performance.now(); requestAnimationFrame(loop); }
+  }
+  function updateStat() { $('gstat').innerHTML = `剩 <span class="accent">${g.left}</span> 顆彈珠 ・ 累計獎金 <span class="accent">${g.total}</span> 元`; }
+  const launcherX = () => GW / 2 + (GW / 2 - 26) * Math.sin(g.t * 1.7);
+
+  $('shoot').addEventListener('click', () => {
+    if (g.busy || g.left <= 0) return;
+    g.busy = true; $('shoot').disabled = true;
+    g.ball = { x: launcherX(), y: 46, vx: (Math.random() - .5) * 40, vy: 40, age: 0, slow: 0 };
+  });
+
+  function collide(b, p) {
+    const dx = b.x - p.x, dy = b.y - p.y, rr = BR + p.r, d2 = dx * dx + dy * dy;
+    if (d2 >= rr * rr) return;
+    const d = Math.sqrt(d2) || .001, nx = dx / d, ny = dy / d;
+    b.x = p.x + nx * rr; b.y = p.y + ny * rr;
+    const vn = b.vx * nx + b.vy * ny;
+    if (vn < 0) { b.vx -= 1.55 * vn * nx; b.vy -= 1.55 * vn * ny; }
+    b.vx += (Math.random() - .5) * 14;
+  }
+  function step(dt) {
+    const b = g.ball; if (!b) return;
+    b.age += dt; b.vy += 900 * dt;
+    const sp = Math.hypot(b.vx, b.vy); if (sp > 760) { b.vx *= 760 / sp; b.vy *= 760 / sp; }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.x < BR) { b.x = BR; b.vx = Math.abs(b.vx) * .5; }
+    if (b.x > GW - BR) { b.x = GW - BR; b.vx = -Math.abs(b.vx) * .5; }
+    for (const p of solids) collide(b, p);
+    b.slow = Math.hypot(b.vx, b.vy) < 12 ? b.slow + dt : 0;
+    if (b.slow > .8) { b.vx += (Math.random() - .5) * 160; b.vy -= 60; b.slow = 0; }
+    if (b.y > GH - 16 || b.age > 25) land(b);
+  }
+  function land(b) {
+    g.ball = null;
+    const i = Math.max(0, Math.min(PRIZES.length - 1, Math.floor(b.x / BIN_W)));
+    const prize = PRIZES[i];
+    g.total += prize; g.left--; g.flash = i; updateStat();
+    const pop = $('gpop'); pop.textContent = `+${prize} 元`; pop.classList.add('show');
+    if (prize >= 500) confetti(prize >= 1000 ? 80 : 30);
+    setTimeout(() => {
+      pop.classList.remove('show'); g.flash = -1; g.busy = false;
+      if (g.left > 0) { $('shoot').disabled = false; return; }
+      $('shoot').style.display = 'none';
+      $('gend').innerHTML = `彈珠打完囉!<br>總共獲得 ${g.total} 元生日禮金 🎉`;
+      confetti(140);
+    }, 1300);
+  }
+
+  function draw() {
+    const bg = cx.createLinearGradient(0, 0, 0, GH);
+    bg.addColorStop(0, '#2b2f63'); bg.addColorStop(1, '#1b2a4a');
+    cx.fillStyle = bg; cx.fillRect(0, 0, GW, GH);
+    // pockets
+    PRIZES.forEach((p, i) => {
+      cx.fillStyle = PCOLORS[p]; cx.globalAlpha = g.flash === i ? 1 : .55;
+      cx.fillRect(i * BIN_W + 1, BIN_TOP + 4, BIN_W - 2, GH - BIN_TOP - 4);
+      cx.globalAlpha = 1; cx.fillStyle = '#1b1b2e'; cx.font = '900 13px sans-serif'; cx.textAlign = 'center';
+      cx.fillText(p, i * BIN_W + BIN_W / 2, GH - 8);
+    });
+    // pegs
+    for (const p of solids) { cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fillStyle = '#ffd98a'; cx.fill(); }
+    // launcher
+    if (!g.ball) {
+      const lx = launcherX();
+      cx.fillStyle = '#ffe27a'; cx.beginPath(); cx.moveTo(lx - 12, 14); cx.lineTo(lx + 12, 14); cx.lineTo(lx, 34); cx.closePath(); cx.fill();
+      if (!g.busy && g.left > 0) { cx.fillStyle = 'rgba(255,255,255,.18)'; cx.fillRect(lx - 1, 36, 2, BIN_TOP - 40); }
+    }
+    // marble
+    const b = g.ball;
+    if (b) {
+      const gr = cx.createRadialGradient(b.x - 2.5, b.y - 2.5, 1, b.x, b.y, BR);
+      gr.addColorStop(0, '#fff'); gr.addColorStop(.5, '#8fd4ff'); gr.addColorStop(1, '#3b6fd0');
+      cx.beginPath(); cx.arc(b.x, b.y, BR, 0, 7); cx.fillStyle = gr; cx.fill();
+    }
+  }
+  let last = 0;
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, .05); last = now; g.t += dt;
+    if (document.getElementById('p7').classList.contains('active')) {
+      for (let i = 0; i < 3; i++) step(dt / 3);
+      draw();
+    }
+    requestAnimationFrame(loop);
+  }
+  $('claim').addEventListener('click', () => { go('p7'); initGame(); });
 </script>
 </body>
 </html>
