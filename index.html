@@ -135,7 +135,7 @@
     .photo::before { content: ""; position: absolute; inset: -30px; background: var(--img) center / cover no-repeat; filter: blur(22px) saturate(1.1); }
     .photo::after { background: var(--ov), var(--img) center 6vh / 100% auto no-repeat; }
   }
-  body[data-page="p1"] .ph1, body[data-page="p2"] .ph2, body[data-page="p3"] .ph3, body[data-page="p4"] .ph4, body[data-page="p5"] .ph4, body[data-page="p6"] .ph4, body[data-page="p7"] .ph2 { opacity: 1; }
+  body[data-page="p1"] .ph1, body[data-page="p2"] .ph2, body[data-page="p3"] .ph3, body[data-page="p4"] .ph4, body[data-page="p5"] .ph4, body[data-page="p6"] .ph4, body[data-page="p7"] .ph2, body[data-page="p8"] .ph2, body[data-page="p9"] .ph1 { opacity: 1; }
   .hill, .cloud { display: none; }
   .card { background: rgba(255,249,232,.88); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
           border-color: rgba(232,217,168,.95); }
@@ -160,14 +160,20 @@
   .t-m { color: #c0392b; } .t-p { color: #2a6fb0; } .t-s { color: #2f8a46; }
   .game { padding: 14px 12px 18px; }
   .gstat { font-size: clamp(1rem, 4.2vw, 1.25rem); font-weight: 900; line-height: 1.5; }
-  .stage { position: relative; width: 100%; max-width: 340px; margin: 6px auto 0; }
-  #pc { display: block; width: 100%; height: auto; border-radius: 16px; border: 3px solid #6b4a2b; touch-action: manipulation; }
+  .stage { position: relative; width: 100%; max-width: 360px; margin: 6px auto 0; }
+  #pc { display: block; width: 100%; height: auto; border-radius: 16px; border: 3px solid #e07a1f; }
   .gpop { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%) scale(.4); opacity: 0; pointer-events: none;
           font-size: clamp(2.6rem, 14vw, 4rem); font-weight: 900; color: #ffe27a; white-space: nowrap;
           text-shadow: 0 3px 0 #b3541e, 0 0 18px rgba(255,200,80,.9), 0 0 4px #000; transition: transform .35s cubic-bezier(.3,1.7,.5,1), opacity .25s; }
   .gpop.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
-  .game button.next { margin-top: 12px; }
+  .game button.next { margin-top: 8px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  .meter { width: min(100%, 340px); height: 12px; margin: 10px auto 0; border-radius: 99px; background: rgba(60,90,60,.2); overflow: hidden; border: 2px solid #e8d9a8; }
+  #meterfill { height: 100%; width: 0; background: linear-gradient(90deg, #7cc06b, #f4c542, #e8531f); }
   .game button:disabled { opacity: .5; animation: none; }
+  .sumlist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 10px 0 6px; text-align: left; }
+  .sumlist div { display: flex; justify-content: space-between; font-weight: 700; font-size: clamp(.95rem, 4vw, 1.15rem);
+                 background: rgba(255,255,255,.7); border-radius: 12px; padding: 4px 12px; }
+  .sumlist b { color: #d2603a; }
   .qno { font-size: .95rem; font-weight: 900; color: var(--leaf); letter-spacing: .1em; }
   .feedback { min-height: 2.2em; }
 
@@ -255,13 +261,34 @@
   </div>
 </section>
 
-<!-- Page 7: marble (pachinko) game -->
+<!-- Page 7: pachinko game -->
 <section class="page" id="p7">
   <div class="card game">
     <p class="gstat" id="gstat"></p>
     <div class="stage"><canvas id="pc"></canvas><div class="gpop" id="gpop"></div></div>
-    <button class="next" id="shoot">發射 🔮</button>
+    <div class="meter" id="meter"><div id="meterfill"></div></div>
+    <button class="next" id="shoot">按住蓄力・放開發射 🔮</button>
     <p class="big accent" id="gend"></p>
+    <button class="next" id="tosum" style="display:none">看獎金統整 🧾</button>
+  </div>
+</section>
+
+<!-- Page 8: prize summary -->
+<section class="page" id="p8">
+  <div class="card">
+    <h1>獎金統整 🧾</h1>
+    <p class="sub">答對 <span id="s-score">0</span> 題・<span id="s-marbles">0</span> 顆彈珠</p>
+    <div class="sumlist" id="sumlist"></div>
+    <p class="big">總共獲得 <span class="accent" id="s-total">0</span> 元 🧧</p>
+    <button class="next" data-go="p9">繼續 💌</button>
+  </div>
+</section>
+
+<!-- Page 9: ending -->
+<section class="page" id="p9">
+  <div class="card">
+    <h1>生日快樂<br>老婆 🎂</h1>
+    <p class="big">希望這個生日<br>也會變成我們<br>很重要的回憶之一 💕</p>
   </div>
 </section>
 
@@ -304,8 +331,9 @@
   function go(id) {
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
     document.body.dataset.page = id;
-    document.body.dataset.scene = {p1:'day', p2:'warm', p3:'night', p4:'day', p5:'day', p6:'day', p7:'warm'}[id];
+    document.body.dataset.scene = {p1:'day', p2:'warm', p3:'night', p4:'day', p5:'day', p6:'day', p7:'warm', p8:'warm', p9:'day'}[id];
     if (id === 'p2') confetti(40);
+    if (id === 'p9') { confetti(120); setTimeout(() => confetti(80), 1200); }
   }
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
   window.addEventListener('load', () => setTimeout(() => confetti(80), 400));
@@ -382,112 +410,216 @@
   });
   showQuestion();
 
-  // ---- marble (pachinko) game: marbles = number of correct answers ----
-  const PRIZES = [500, 100, 300, 200, 1000, 100, 300, 200, 500];   // bottom pockets, left → right (edit freely)
-  const PCOLORS = { 100:'#7cc06b', 200:'#4fb3c9', 300:'#6c8fe0', 500:'#c77ad8', 1000:'#f0a53a' };
-  const GW = 340, GH = 480, BR = 7, PR = 4, BIN_W = GW / PRIZES.length, BIN_TOP = 420;
+  // ---- pachinko table (彈珠台): hold the button to pull the plunger, release to shoot ----
+  // <physics>
+  const W = 360, H = 520, BR = 5, G = 900;
+  const CX = 180, CY = 180, RA = 172;                 // round top arc
+  const LANE_X = 322, LANE_TOP = 135, PLATE = 470;    // launch lane on the right
+  const PT = 410, FLOOR = 488, LEFT = 8, RIGHT = 352; // pocket top / floor / walls
+  // prizes left → right: bigger prize = fewer pockets (100×5, 200×4, 300×3, 500×2, 800×1, 1000×1, 2000×1)
+  const PRIZES = [100, 500, 200, 100, 300, 200, 100, 800, 2000, 300, 100, 200, 1000, 300, 500, 200, 100];
+  const SW = (LANE_X - LEFT) / PRIZES.length;
+  const circles = [];                                  // pins + bumpers (static)
+  const bumpers = [{ x: 110, y: 222, r: 13 }, { x: 214, y: 222, r: 13 }, { x: 162, y: 300, r: 13 }];
+  bumpers.forEach(b => circles.push({ ...b, e: 1.25 }));
+  for (let r = 0, y = 150; y <= 384; r++, y += 26) {
+    const off = r % 2 ? 17 : 0;
+    for (let x = 30 + off; x <= 304; x += 34) {
+      if (Math.hypot(x - CX, y - CY) > RA - 16 && y < CY) continue;
+      if (bumpers.some(b => Math.hypot(x - b.x, y - b.y) < b.r + 14)) continue;
+      circles.push({ x, y, r: 2.6, e: .6 });
+    }
+  }
+  for (let y = 196; y <= 392; y += 26) { circles.push({ x: 15, y, r: 2.6, e: .6 }); circles.push({ x: 315, y: y + 13, r: 2.6, e: .6 }); }  // guard pins by the walls
+  const segs = [
+    [LEFT, CY, LEFT, FLOOR], [RIGHT, CY, RIGHT, FLOOR],           // side walls
+    [LANE_X, LANE_TOP, LANE_X, FLOOR],                            // lane wall
+    [LEFT, FLOOR, LANE_X, FLOOR], [LANE_X, PLATE, RIGHT, PLATE],  // floors
+  ];
+  for (let i = 1; i < PRIZES.length; i++) { const x = LEFT + i * SW; segs.push([x, PT, x, FLOOR]); circles.push({ x, y: PT, r: 2, e: .5 }); }
+  const rnd = (a) => (Math.random() - .5) * a;
+
+  function bounce(b, nx, ny, e) { const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; } }
+  function hitCircle(b, c) {
+    const dx = b.x - c.x, dy = b.y - c.y, rr = BR + c.r, d2 = dx * dx + dy * dy;
+    if (d2 >= rr * rr) return;
+    const d = Math.sqrt(d2) || .001, nx = dx / d, ny = dy / d;
+    b.x = c.x + nx * rr; b.y = c.y + ny * rr; bounce(b, nx, ny, c.e); b.vx += rnd(10);
+  }
+  function hitSeg(b, [x1, y1, x2, y2]) {
+    const sx = x2 - x1, sy = y2 - y1, t = Math.max(0, Math.min(1, ((b.x - x1) * sx + (b.y - y1) * sy) / (sx * sx + sy * sy)));
+    const px = x1 + sx * t, py = y1 + sy * t, dx = b.x - px, dy = b.y - py, d2 = dx * dx + dy * dy;
+    if (d2 >= BR * BR) return;
+    const d = Math.sqrt(d2) || .001, nx = dx / d, ny = dy / d;
+    b.x = px + nx * BR; b.y = py + ny * BR; bounce(b, nx, ny, .3);
+  }
+  function hitBall(a, c) {
+    const dx = c.x - a.x, dy = c.y - a.y, d2 = dx * dx + dy * dy;
+    if (d2 >= 4 * BR * BR) return;
+    const d = Math.sqrt(d2) || .001, nx = dx / d, ny = dy / d, ov = 2 * BR - d;
+    if (c.asleep) { a.x -= nx * ov; a.y -= ny * ov; bounce(a, -nx, -ny, .2); }
+    else if (a.asleep) { c.x += nx * ov; c.y += ny * ov; bounce(c, nx, ny, .2); }
+    else { a.x -= nx * ov / 2; a.y -= ny * ov / 2; c.x += nx * ov / 2; c.y += ny * ov / 2;
+           const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+           if (rv < 0) { a.vx += rv * nx * .6; a.vy += rv * ny * .6; c.vx -= rv * nx * .6; c.vy -= rv * ny * .6; } }
+  }
+  // advance one ball by dt; returns slot index the first time it drops into a pocket, else -1
+  function stepBall(b, balls, dt) {
+    if (b.asleep || b.state === 'loaded') return -1;
+    b.age += dt; b.vy += G * dt;
+    const sp = Math.hypot(b.vx, b.vy); if (sp > 1250) { b.vx *= 1250 / sp; b.vy *= 1250 / sp; }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    // round top arc
+    if (b.y < CY) {
+      const dx = b.x - CX, dy = b.y - CY, d = Math.hypot(dx, dy);
+      if (d > RA - BR) { const nx = -dx / d, ny = -dy / d; b.x = CX + dx / d * (RA - BR); b.y = CY + dy / d * (RA - BR); bounce(b, nx, ny, .35); }
+    }
+    for (const c of circles) hitCircle(b, c);
+    for (const s of segs) hitSeg(b, s);
+    for (const o of balls) if (o !== b) hitBall(b, o);
+    if (b.y > PT) { b.vx *= 1 - 3 * dt; b.vy *= 1 - .5 * dt; }                     // a bit of drag inside pockets
+    // fell back into the launch lane: load it again
+    if (b.state === 'fly' && b.x > LANE_X && b.y > PLATE - BR - 1 && Math.abs(b.vy) < 80) { b.state = 'loaded'; b.vx = b.vy = 0; return -1; }
+    // settle
+    if (b.y > PT + 6 && Math.hypot(b.vx, b.vy) < 28) { b.slow2 = (b.slow2 || 0) + dt; if (b.slow2 > .35) { b.asleep = true; b.vx = b.vy = 0; } } else b.slow2 = 0;
+    // stuck on a pin?
+    if (b.y < PT && b.state === 'fly' && b.x < LANE_X) {
+      b.slow = Math.hypot(b.vx, b.vy) < 14 ? b.slow + dt : 0;
+      if (b.slow > .7) { b.vx += rnd(180); b.vy -= 80; b.slow = 0; }
+    }
+    if (!b.scored && b.x < LANE_X && (b.y > PT + 10 || b.age > 40)) {
+      b.scored = true; b.state = 'rest';
+      return Math.max(0, Math.min(PRIZES.length - 1, Math.floor((b.x - LEFT) / SW)));
+    }
+    return -1;
+  }
+  const newBall = () => ({ x: (LANE_X + RIGHT) / 2, y: PLATE - BR, vx: 0, vy: 0, state: 'loaded', age: 0, slow: 0, scored: false, asleep: false });
+  const shotSpeed = p => 700 + 480 * p;                // p: 0..1 charge → launch speed
+  // </physics>
+
   const cv = $('pc'), cx = cv.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  cv.width = GW * dpr; cv.height = GH * dpr; cx.scale(dpr, dpr);
-  const pegs = [];
-  for (let r = 0; r < 8; r++) {
-    const y = 92 + r * 40, odd = r % 2;
-    if (!odd) for (let i = 1; i < PRIZES.length; i++) pegs.push({ x: i * BIN_W, y, r: PR });
-    else      for (let i = 0; i < PRIZES.length; i++) pegs.push({ x: (i + .5) * BIN_W, y, r: PR });
-  }
-  const dividers = [];
-  for (let i = 1; i < PRIZES.length; i++) for (let y = BIN_TOP + 8; y <= GH - 6; y += 11) dividers.push({ x: i * BIN_W, y, r: 3 });
-  const solids = pegs.concat(dividers);
+  cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
+  const PCOLORS = { 100:'#8ccf7a', 200:'#5cc0d6', 300:'#7b9bea', 500:'#c98ade', 800:'#ef7fa8', 1000:'#f4a73c', 2000:'#ef5b4a' };
 
-  let g = { left: 0, total: 0, ball: null, busy: false, flash: -1, t: 0, running: false };
+  let g = { log: [], left: 0, total: 0, balls: [], cur: null, busy: false, flash: -1, charging: false, pull: 0, t0: 0, running: false };
   function initGame() {
-    g.left = score; g.total = 0; g.ball = null; g.busy = false; g.flash = -1;
-    $('gend').textContent = ''; $('shoot').style.display = ''; $('shoot').disabled = false;
+    g.left = score; g.total = 0; g.log = []; g.balls = []; g.busy = false; g.flash = -1; g.charging = false; g.pull = 0;
+    g.cur = newBall(); g.balls.push(g.cur);
+    $('gend').textContent = ''; $('tosum').style.display = 'none'; $('shoot').style.display = ''; $('shoot').disabled = false; $('meter').style.display = '';
     updateStat();
     if (!g.running) { g.running = true; last = performance.now(); requestAnimationFrame(loop); }
   }
   function updateStat() { $('gstat').innerHTML = `剩 <span class="accent">${g.left}</span> 顆彈珠 ・ 累計獎金 <span class="accent">${g.total}</span> 元`; }
-  const launcherX = () => GW / 2 + (GW / 2 - 26) * Math.sin(g.t * 1.7);
 
-  $('shoot').addEventListener('click', () => {
-    if (g.busy || g.left <= 0) return;
-    g.busy = true; $('shoot').disabled = true;
-    g.ball = { x: launcherX(), y: 46, vx: (Math.random() - .5) * 40, vy: 40, age: 0, slow: 0 };
-  });
+  // hold = pull the plunger (power swings up and down), release = shoot
+  const shoot = $('shoot');
+  function press(e) {
+    e.preventDefault();
+    if (g.busy || g.charging || !g.cur || g.cur.state !== 'loaded') return;
+    g.charging = true; g.t0 = performance.now();
+    try { shoot.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+  function release() {
+    if (!g.charging) return;
+    g.charging = false;
+    const b = g.cur, p = g.pull; g.pull = 0; $('meterfill').style.width = '0%';
+    if (!b || b.state !== 'loaded') return;
+    b.state = 'fly'; b.vy = -shotSpeed(p); b.vx = rnd(6); b.y = PLATE - BR - 1;
+  }
+  shoot.addEventListener('pointerdown', press);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => shoot.addEventListener(ev, release));
+  shoot.addEventListener('contextmenu', e => e.preventDefault());
+  shoot.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) press({ preventDefault(){}, pointerId: 0 }); } });
+  shoot.addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter') release(); });
 
-  function collide(b, p) {
-    const dx = b.x - p.x, dy = b.y - p.y, rr = BR + p.r, d2 = dx * dx + dy * dy;
-    if (d2 >= rr * rr) return;
-    const d = Math.sqrt(d2) || .001, nx = dx / d, ny = dy / d;
-    b.x = p.x + nx * rr; b.y = p.y + ny * rr;
-    const vn = b.vx * nx + b.vy * ny;
-    if (vn < 0) { b.vx -= 1.55 * vn * nx; b.vy -= 1.55 * vn * ny; }
-    b.vx += (Math.random() - .5) * 14;
-  }
-  function step(dt) {
-    const b = g.ball; if (!b) return;
-    b.age += dt; b.vy += 900 * dt;
-    const sp = Math.hypot(b.vx, b.vy); if (sp > 760) { b.vx *= 760 / sp; b.vy *= 760 / sp; }
-    b.x += b.vx * dt; b.y += b.vy * dt;
-    if (b.x < BR) { b.x = BR; b.vx = Math.abs(b.vx) * .5; }
-    if (b.x > GW - BR) { b.x = GW - BR; b.vx = -Math.abs(b.vx) * .5; }
-    for (const p of solids) collide(b, p);
-    b.slow = Math.hypot(b.vx, b.vy) < 12 ? b.slow + dt : 0;
-    if (b.slow > .8) { b.vx += (Math.random() - .5) * 160; b.vy -= 60; b.slow = 0; }
-    if (b.y > GH - 16 || b.age > 25) land(b);
-  }
-  function land(b) {
-    g.ball = null;
-    const i = Math.max(0, Math.min(PRIZES.length - 1, Math.floor(b.x / BIN_W)));
-    const prize = PRIZES[i];
-    g.total += prize; g.left--; g.flash = i; updateStat();
+  function scored(idx) {
+    const prize = PRIZES[idx];
+    g.total += prize; g.log.push(prize); g.left--; g.flash = idx; g.busy = true; updateStat();
     const pop = $('gpop'); pop.textContent = `+${prize} 元`; pop.classList.add('show');
-    if (prize >= 500) confetti(prize >= 1000 ? 80 : 30);
+    if (prize >= 500) confetti(prize >= 1000 ? 90 : 35);
     setTimeout(() => {
       pop.classList.remove('show'); g.flash = -1; g.busy = false;
-      if (g.left > 0) { $('shoot').disabled = false; return; }
-      $('shoot').style.display = 'none';
-      $('gend').innerHTML = `彈珠打完囉!<br>總共獲得 ${g.total} 元生日禮金 🎉`;
-      confetti(140);
-    }, 1300);
+      if (g.left > 0) { g.cur = newBall(); g.balls.push(g.cur); return; }
+      g.cur = null; shoot.style.display = 'none'; $('meter').style.display = 'none';
+      $('gend').innerHTML = `彈珠打完囉!<br>總共獲得 ${g.total} 元 🎉`; $('tosum').style.display = '';
+      confetti(150);
+    }, 1400);
   }
 
   function draw() {
-    const bg = cx.createLinearGradient(0, 0, 0, GH);
-    bg.addColorStop(0, '#2b2f63'); bg.addColorStop(1, '#1b2a4a');
-    cx.fillStyle = bg; cx.fillRect(0, 0, GW, GH);
+    // playfield (round top, like the real machine)
+    cx.clearRect(0, 0, W, H);
+    cx.fillStyle = '#ffc233'; cx.fillRect(0, 0, W, H);                          // yellow cabinet
+    cx.beginPath(); cx.moveTo(LEFT, FLOOR); cx.lineTo(LEFT, CY); cx.arc(CX, CY, RA, Math.PI, 0); cx.lineTo(RIGHT, FLOOR); cx.closePath();
+    const bg = cx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#b9e4ff'); bg.addColorStop(.55, '#ffe0f1'); bg.addColorStop(1, '#fff3c9');
+    cx.fillStyle = bg; cx.fill();
+    // sparkly rays
+    cx.save(); cx.clip(); cx.globalAlpha = .12; cx.fillStyle = '#fff';
+    for (let i = 0; i < 12; i++) { cx.beginPath(); cx.moveTo(CX, 330); const a = i * Math.PI / 6; cx.lineTo(CX + 600 * Math.cos(a - .09), 330 + 600 * Math.sin(a - .09)); cx.lineTo(CX + 600 * Math.cos(a + .09), 330 + 600 * Math.sin(a + .09)); cx.fill(); }
+    cx.restore();
+    cx.lineWidth = 4; cx.strokeStyle = '#e07a1f'; cx.stroke();
+    // title
+    cx.font = '900 22px "Zen Maru Gothic", sans-serif'; cx.textAlign = 'center'; cx.fillStyle = '#ec5f9a';
+    cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.strokeText('生日彈珠台', 170, 112); cx.fillText('生日彈珠台', 170, 112);
+    // lane
+    cx.fillStyle = 'rgba(255,255,255,.55)'; cx.fillRect(LANE_X, LANE_TOP, RIGHT - LANE_X, PLATE - LANE_TOP);
+    // bumpers
+    bumpers.forEach((b, i) => { cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fillStyle = ['#ff7aa8', '#6ec6ff', '#ffd45e'][i]; cx.fill();
+      cx.lineWidth = 3; cx.strokeStyle = '#fff'; cx.stroke(); cx.beginPath(); cx.arc(b.x - 3, b.y - 4, 3.5, 0, 7); cx.fillStyle = 'rgba(255,255,255,.8)'; cx.fill(); });
+    // pins
+    for (const c of circles) if (c.r < 5) { cx.beginPath(); cx.arc(c.x, c.y, c.r, 0, 7); cx.fillStyle = '#e8531f'; cx.fill(); cx.beginPath(); cx.arc(c.x - .6, c.y - .8, c.r * .45, 0, 7); cx.fillStyle = '#ffb08a'; cx.fill(); }
     // pockets
     PRIZES.forEach((p, i) => {
-      cx.fillStyle = PCOLORS[p]; cx.globalAlpha = g.flash === i ? 1 : .55;
-      cx.fillRect(i * BIN_W + 1, BIN_TOP + 4, BIN_W - 2, GH - BIN_TOP - 4);
-      cx.globalAlpha = 1; cx.fillStyle = '#1b1b2e'; cx.font = '900 13px sans-serif'; cx.textAlign = 'center';
-      cx.fillText(p, i * BIN_W + BIN_W / 2, GH - 8);
+      const x = LEFT + i * SW;
+      cx.fillStyle = PCOLORS[p]; cx.globalAlpha = g.flash === i ? .85 : .38; cx.fillRect(x, PT, SW, FLOOR - PT); cx.globalAlpha = 1;
     });
-    // pegs
-    for (const p of solids) { cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fillStyle = '#ffd98a'; cx.fill(); }
-    // launcher
-    if (!g.ball) {
-      const lx = launcherX();
-      cx.fillStyle = '#ffe27a'; cx.beginPath(); cx.moveTo(lx - 12, 14); cx.lineTo(lx + 12, 14); cx.lineTo(lx, 34); cx.closePath(); cx.fill();
-      if (!g.busy && g.left > 0) { cx.fillStyle = 'rgba(255,255,255,.18)'; cx.fillRect(lx - 1, 36, 2, BIN_TOP - 40); }
-    }
-    // marble
-    const b = g.ball;
-    if (b) {
-      const gr = cx.createRadialGradient(b.x - 2.5, b.y - 2.5, 1, b.x, b.y, BR);
-      gr.addColorStop(0, '#fff'); gr.addColorStop(.5, '#8fd4ff'); gr.addColorStop(1, '#3b6fd0');
-      cx.beginPath(); cx.arc(b.x, b.y, BR, 0, 7); cx.fillStyle = gr; cx.fill();
+    cx.strokeStyle = '#e8531f'; cx.lineWidth = 2.5; cx.lineCap = 'round';
+    for (let i = 1; i < PRIZES.length; i++) { const x = LEFT + i * SW; cx.beginPath(); cx.moveTo(x, PT); cx.lineTo(x, FLOOR); cx.stroke(); }
+    // prize tabs under the pockets
+    PRIZES.forEach((p, i) => {
+      const x = LEFT + i * SW; cx.fillStyle = PCOLORS[p]; cx.fillRect(x + 1, FLOOR + 2, SW - 2, 26);
+      cx.save(); cx.translate(x + SW / 2, FLOOR + 15); cx.rotate(-Math.PI / 2); cx.fillStyle = '#2a2a2a'; cx.font = '900 11px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(p, 0, 0); cx.restore();
+    });
+    cx.textBaseline = 'alphabetic';
+    cx.fillStyle = '#e07a1f'; cx.fillRect(LEFT, FLOOR - 1, LANE_X - LEFT, 3);
+    // plunger
+    const py = PLATE + g.pull * 16;
+    cx.strokeStyle = '#999'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(337, py + 3);
+    for (let k = 1; k <= 6; k++) cx.lineTo(337 + (k % 2 ? 7 : -7), py + 3 + (H - 6 - py - 3) * k / 6);
+    cx.stroke();
+    cx.fillStyle = '#d83a4a'; cx.fillRect(LANE_X + 4, py, RIGHT - LANE_X - 8, 6);
+    // marbles
+    for (const b of g.balls) {
+      const by = b.state === 'loaded' ? py - BR : b.y;
+      const gr = cx.createRadialGradient(b.x - 1.8, by - 1.8, .5, b.x, by, BR);
+      gr.addColorStop(0, '#fff'); gr.addColorStop(.5, '#7fc8ff'); gr.addColorStop(1, '#2f62c8');
+      cx.beginPath(); cx.arc(b.x, by, BR, 0, 7); cx.fillStyle = gr; cx.fill();
     }
   }
   let last = 0;
   function loop(now) {
-    const dt = Math.min((now - last) / 1000, .05); last = now; g.t += dt;
+    const dt = Math.min((now - last) / 1000, .05); last = now;
     if (document.getElementById('p7').classList.contains('active')) {
-      for (let i = 0; i < 3; i++) step(dt / 3);
+      if (g.charging) {                                   // power swings 0 → 1 → 0 every 1.6s while held
+        const ph = ((now - g.t0) / 800) % 2; g.pull = ph < 1 ? ph : 2 - ph;
+        $('meterfill').style.width = Math.round(g.pull * 100) + '%';
+      }
+      const N = 5;
+      for (let i = 0; i < N; i++) for (const b of g.balls.slice()) {
+        const idx = stepBall(b, g.balls, dt / N);
+        if (idx >= 0 && b === g.cur) scored(idx);
+      }
       draw();
     }
     requestAnimationFrame(loop);
   }
+  $('tosum').addEventListener('click', () => {
+    $('s-score').textContent = score; $('s-marbles').textContent = score; $('s-total').textContent = g.total;
+    $('sumlist').innerHTML = g.log.map((p, i) => `<div><span>第 ${i + 1} 顆</span><b>+${p}</b></div>`).join('');
+    go('p8');
+  });
   $('claim').addEventListener('click', () => { go('p7'); initGame(); });
 </script>
 </body>
