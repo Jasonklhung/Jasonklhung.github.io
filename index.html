@@ -417,26 +417,29 @@
   const LANE_X = 322, LANE_TOP = 135, PLATE = 470;    // launch lane on the right
   const PT = 410, FLOOR = 488, LEFT = 8, RIGHT = 352; // pocket top / floor / walls
   // prizes left → right: bigger prize = fewer pockets (100×5, 200×4, 300×3, 500×2, 800×1, 1000×1, 2000×1)
-  const PRIZES = [100, 500, 200, 100, 300, 200, 100, 800, 2000, 300, 100, 200, 1000, 300, 500, 200, 100];
-  const SW = (LANE_X - LEFT) / PRIZES.length;
+  const PRIZES = [300, 100, 500, 200, 1000, 100, 2000, 300, 800, 200, 500];   // 100×2 200×2 300×2 500×2 800×1 1000×1 2000×1
+  const WEIGHTS = [1, 1, 1, 1, 1.25, 1, 1.5, 1, 1, 1, 1];                     // pocket widths (2000 / 1000 a bit wider)
+  const EDGES = [LEFT]; { const tot = WEIGHTS.reduce((a, b) => a + b); WEIGHTS.forEach(w => EDGES.push(EDGES[EDGES.length - 1] + w / tot * (LANE_X - LEFT))); }
+  const slotOf = x => { let i = 0; while (i < PRIZES.length - 1 && x >= EDGES[i + 1]) i++; return i; };
   const circles = [];                                  // pins + bumpers (static)
   const bumpers = [{ x: 110, y: 222, r: 13 }, { x: 214, y: 222, r: 13 }, { x: 162, y: 300, r: 13 }];
   bumpers.forEach(b => circles.push({ ...b, e: 1.25 }));
-  for (let r = 0, y = 150; y <= 384; r++, y += 26) {
-    const off = r % 2 ? 17 : 0;
-    for (let x = 30 + off; x <= 304; x += 34) {
+  for (let r = 0, y = 156; y <= 380; r++, y += 32) {
+    const off = r % 2 ? 22 : 0;
+    for (let x = 36 + off; x <= 300; x += 44) {
       if (Math.hypot(x - CX, y - CY) > RA - 16 && y < CY) continue;
-      if (bumpers.some(b => Math.hypot(x - b.x, y - b.y) < b.r + 14)) continue;
+      if (bumpers.some(b => Math.hypot(x - b.x, y - b.y) < b.r + 24)) continue;
       circles.push({ x, y, r: 2.6, e: .6 });
     }
   }
-  for (let y = 196; y <= 392; y += 26) { circles.push({ x: 15, y, r: 2.6, e: .6 }); circles.push({ x: 315, y: y + 13, r: 2.6, e: .6 }); }  // guard pins by the walls
   const segs = [
+    ...[212, 292, 366].flatMap(y => [[LEFT, y, LEFT + 24, y + 11], [LANE_X, y + 14, LANE_X - 24, y + 25]]),   // slanted ledges that kick wall-huggers back in
+
     [LEFT, CY, LEFT, FLOOR], [RIGHT, CY, RIGHT, FLOOR],           // side walls
     [LANE_X, LANE_TOP, LANE_X, FLOOR],                            // lane wall
     [LEFT, FLOOR, LANE_X, FLOOR], [LANE_X, PLATE, RIGHT, PLATE],  // floors
   ];
-  for (let i = 1; i < PRIZES.length; i++) { const x = LEFT + i * SW; segs.push([x, PT, x, FLOOR]); circles.push({ x, y: PT, r: 2, e: .5 }); }
+  for (let i = 1; i < PRIZES.length; i++) { const x = EDGES[i]; segs.push([x, PT, x, FLOOR]); circles.push({ x, y: PT, r: 2, e: .5 }); }
   const rnd = (a) => (Math.random() - .5) * a;
 
   function bounce(b, nx, ny, e) { const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; } }
@@ -485,11 +488,12 @@
     // stuck on a pin?
     if (b.y < PT && b.state === 'fly' && b.x < LANE_X) {
       b.slow = Math.hypot(b.vx, b.vy) < 14 ? b.slow + dt : 0;
-      if (b.slow > .7) { b.vx += rnd(180); b.vy -= 80; b.slow = 0; }
+      if (b.slow > .4) { b.vx += rnd(180); b.vy -= 80; b.slow = 0; }
     }
-    if (!b.scored && b.x < LANE_X && (b.y > PT + 10 || b.age > 40)) {
+    if (!b.scored && b.x < LANE_X && (b.y > PT + 10 || b.age > 20)) {
+      if (b.y <= PT + 10) b.y = PT + 12;
       b.scored = true; b.state = 'rest';
-      return Math.max(0, Math.min(PRIZES.length - 1, Math.floor((b.x - LEFT) / SW)));
+      return slotOf(b.x);
     }
     return -1;
   }
@@ -558,12 +562,16 @@
     cx.save(); cx.clip(); cx.globalAlpha = .12; cx.fillStyle = '#fff';
     for (let i = 0; i < 12; i++) { cx.beginPath(); cx.moveTo(CX, 330); const a = i * Math.PI / 6; cx.lineTo(CX + 600 * Math.cos(a - .09), 330 + 600 * Math.sin(a - .09)); cx.lineTo(CX + 600 * Math.cos(a + .09), 330 + 600 * Math.sin(a + .09)); cx.fill(); }
     cx.restore();
-    cx.lineWidth = 4; cx.strokeStyle = '#e07a1f'; cx.stroke();
+    cx.save(); cx.beginPath(); cx.moveTo(LEFT, FLOOR); cx.lineTo(LEFT, CY); cx.arc(CX, CY, RA, Math.PI, 0); cx.lineTo(RIGHT, FLOOR);
+    cx.lineWidth = 4; cx.strokeStyle = '#e07a1f'; cx.stroke(); cx.restore();
     // title
     cx.font = '900 22px "Zen Maru Gothic", sans-serif'; cx.textAlign = 'center'; cx.fillStyle = '#ec5f9a';
     cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.strokeText('生日彈珠台', 170, 112); cx.fillText('生日彈珠台', 170, 112);
     // lane
     cx.fillStyle = 'rgba(255,255,255,.55)'; cx.fillRect(LANE_X, LANE_TOP, RIGHT - LANE_X, PLATE - LANE_TOP);
+    cx.strokeStyle = '#e8a021'; cx.lineWidth = 4; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(LANE_X, LANE_TOP); cx.lineTo(LANE_X, FLOOR); cx.stroke();
+    cx.strokeStyle = '#e8531f'; cx.lineWidth = 3;
+    for (const [x1, y1, x2, y2] of segs.slice(0, 6)) { cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); }
     // bumpers
     bumpers.forEach((b, i) => { cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fillStyle = ['#ff7aa8', '#6ec6ff', '#ffd45e'][i]; cx.fill();
       cx.lineWidth = 3; cx.strokeStyle = '#fff'; cx.stroke(); cx.beginPath(); cx.arc(b.x - 3, b.y - 4, 3.5, 0, 7); cx.fillStyle = 'rgba(255,255,255,.8)'; cx.fill(); });
@@ -571,19 +579,17 @@
     for (const c of circles) if (c.r < 5) { cx.beginPath(); cx.arc(c.x, c.y, c.r, 0, 7); cx.fillStyle = '#e8531f'; cx.fill(); cx.beginPath(); cx.arc(c.x - .6, c.y - .8, c.r * .45, 0, 7); cx.fillStyle = '#ffb08a'; cx.fill(); }
     // pockets
     PRIZES.forEach((p, i) => {
-      const x = LEFT + i * SW;
-      cx.fillStyle = PCOLORS[p]; cx.globalAlpha = g.flash === i ? .85 : .38; cx.fillRect(x, PT, SW, FLOOR - PT); cx.globalAlpha = 1;
+      const x = EDGES[i], w = EDGES[i + 1] - x;
+      cx.fillStyle = PCOLORS[p]; cx.globalAlpha = g.flash === i ? .85 : .38; cx.fillRect(x, PT, w, FLOOR - PT); cx.globalAlpha = 1;
     });
     cx.strokeStyle = '#e8531f'; cx.lineWidth = 2.5; cx.lineCap = 'round';
-    for (let i = 1; i < PRIZES.length; i++) { const x = LEFT + i * SW; cx.beginPath(); cx.moveTo(x, PT); cx.lineTo(x, FLOOR); cx.stroke(); }
+    for (let i = 1; i < PRIZES.length; i++) { const x = EDGES[i]; cx.beginPath(); cx.moveTo(x, PT); cx.lineTo(x, FLOOR); cx.stroke(); }
     // prize tabs under the pockets
     PRIZES.forEach((p, i) => {
-      const x = LEFT + i * SW; cx.fillStyle = PCOLORS[p]; cx.fillRect(x + 1, FLOOR + 2, SW - 2, 26);
-      cx.save(); cx.translate(x + SW / 2, FLOOR + 15); cx.rotate(-Math.PI / 2); cx.fillStyle = '#2a2a2a'; cx.font = '900 11px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-      cx.fillText(p, 0, 0); cx.restore();
+      const x = EDGES[i], w = EDGES[i + 1] - x; cx.fillStyle = PCOLORS[p]; cx.fillRect(x + 1, FLOOR + 3, w - 2, 24);
+      cx.fillStyle = '#2a2a2a'; cx.font = '900 12px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(p, x + w / 2, FLOOR + 15);
     });
     cx.textBaseline = 'alphabetic';
-    cx.fillStyle = '#e07a1f'; cx.fillRect(LEFT, FLOOR - 1, LANE_X - LEFT, 3);
     // plunger
     const py = PLATE + g.pull * 16;
     cx.strokeStyle = '#999'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(337, py + 3);
