@@ -417,8 +417,8 @@
   const LANE_X = 322, LANE_TOP = 135, PLATE = 470;    // launch lane on the right
   const PT = 410, FLOOR = 488, LEFT = 8, RIGHT = 352; // pocket top / floor / walls
   // prizes left → right: bigger prize = fewer pockets (100×5, 200×4, 300×3, 500×2, 800×1, 1000×1, 2000×1)
-  const PRIZES = [300, 100, 500, 200, 1000, 100, 2000, 300, 800, 200, 500];   // 100×2 200×2 300×2 500×2 800×1 1000×1 2000×1
-  const WEIGHTS = [1, 1, 1, 1, 1.25, 1, 1.5, 1, 1, 1, 1];                     // pocket widths (2000 / 1000 a bit wider)
+  const PRIZES = [800, 500, 300, 100, 2000, 200, 1000, 500, 800];   // 500×2 800×2, the rest ×1; 100 & 200 sit next to 2000
+  const WEIGHTS = PRIZES.map(() => 1);                                       // all pockets the same width
   const EDGES = [LEFT]; { const tot = WEIGHTS.reduce((a, b) => a + b); WEIGHTS.forEach(w => EDGES.push(EDGES[EDGES.length - 1] + w / tot * (LANE_X - LEFT))); }
   const slotOf = x => { let i = 0; while (i < PRIZES.length - 1 && x >= EDGES[i + 1]) i++; return i; };
   const circles = [];                                  // pins + bumpers (static)
