@@ -1,6 +1,264 @@
-<!DOCTYPE html>
-<html lang="">
-  <body>
-    <h1>123123</h1>
-  </body>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#bfe6f5">
+<title>詩閔生日快樂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky1: #bfe6f5; --sky2: #e6f6e4;
+    --leaf: #4f9a52; --leaf-dark: #2f6b3a;
+    --paper: #fff9e8; --ink: #3c5a3a;
+    --acorn: #b9783a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { --h1:#7cc06b; --h2:#5fa857; --h3:#6db55f; }
+  body[data-scene="warm"]  { --h1:#c9803f; --h2:#a8652f; --h3:#b87238; }
+  body[data-scene="night"] { --h1:#3b3f7a; --h2:#2c2f63; --h3:#34386e; }
+  .bg { position: fixed; inset: 0; opacity: 0; transition: opacity 1.4s; z-index: -1; }
+  .bg-day   { background: linear-gradient(180deg, #bfe6f5 0%, #e6f6e4 70%); }
+  .bg-warm  { background: linear-gradient(180deg, #ffd9a8 0%, #ffb27a 60%, #ff9a5c 100%); }
+  .bg-night { background: linear-gradient(180deg, #1d2050 0%, #4a3f86 60%, #7a5aa0 100%); }
+  body[data-scene="day"] .bg-day, body[data-scene="warm"] .bg-warm, body[data-scene="night"] .bg-night { opacity: 1; }
+  body[data-scene="warm"] .cloud, body[data-scene="night"] .cloud { opacity: .15; }
+  .cloud { transition: opacity 1.2s; }
+  body {
+    font-family: "Zen Maru Gothic", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ---------- background scenery ---------- */
+  #scenery { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .cloud {
+    position: absolute; width: 180px; height: 56px; background: #fff; border-radius: 60px; opacity: .9;
+    animation: drift linear infinite;
+  }
+  .cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+  .cloud::before { width: 70px; height: 70px; left: 24px; top: -34px; }
+  .cloud::after  { width: 90px; height: 90px; left: 78px; top: -46px; }
+  @keyframes drift { from { transform: translateX(-260px); } to { transform: translateX(110vw); } }
+  .hill { position: absolute; left: -10%; width: 120%; border-radius: 50% 50% 0 0; }
+  .hill { transition: background-color 1.4s; }
+  .hill.h1 { bottom: -8vh; height: 30vh; background: var(--h1); }
+  .hill.h2 { bottom: -12vh; height: 24vh; left: -30%; width: 90%; background: var(--h2); }
+  .hill.h3 { bottom: -14vh; height: 22vh; left: 35%; width: 90%; background: var(--h3); }
+
+  #sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .floaty { position: absolute; bottom: -60px; opacity: .9; animation: rise linear forwards; }
+  @keyframes rise { to { transform: translate(var(--dx, 0), -120vh) rotate(var(--rot, 40deg)); opacity: 0; } }
+
+
+  .firefly { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #fff7a8;
+             box-shadow: 0 0 10px 4px rgba(255,240,140,.85); animation: ff 6s ease-in-out infinite alternate; }
+  @keyframes ff { 0% { transform: translate(0,0); opacity: .3; } 50% { opacity: 1; } 100% { transform: translate(40px,-34px); opacity: .4; } }
+
+  /* ---------- pages ---------- */
+  .page {
+    position: fixed; inset: 0;
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+    overflow-y: auto; overflow-x: hidden;
+    opacity: 0; visibility: hidden; transform: translateY(14px);
+    transition: opacity .9s, transform .9s, visibility .9s;
+  }
+  .page.active { opacity: 1; visibility: visible; transform: none; }
+
+
+  .lantern { position: absolute; width: 26px; height: 34px; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #ffd27a, #e8452c 70%);
+             box-shadow: 0 0 18px 6px rgba(255,150,70,.65); animation: glow2 2.6s ease-in-out infinite alternate; }
+  .lantern::before { content:""; position:absolute; left:50%; top:-14px; width:2px; height:14px; background:#6b3a22; }
+  @keyframes glow2 { from { opacity: .75; transform: rotate(-4deg); } to { opacity: 1; transform: rotate(4deg); } }
+  .page .card { position: relative; z-index: 1; }
+
+  .card {
+    background: var(--paper);
+    border: 3px solid #e8d9a8;
+    border-radius: 28px;
+    box-shadow: 0 8px 0 rgba(120,150,90,.25), 0 14px 30px rgba(60,90,60,.18);
+    padding: 22px 22px 26px;
+    margin-top: 10px;
+    width: min(100%, 460px);
+  }
+  .card.pop { animation: pop .5s; }
+  @keyframes pop { 30% { transform: scale(1.04) rotate(-1deg); } 60% { transform: scale(.98) rotate(1deg); } }
+
+  h1 { font-size: clamp(2rem, 8.5vw, 3.2rem); line-height: 1.3; color: var(--leaf-dark); font-weight: 900; }
+  p  { font-size: clamp(1.1rem, 4.6vw, 1.5rem); line-height: 1.75; margin: 6px 0; font-weight: 700; }
+  .big { font-size: clamp(1.3rem, 5.8vw, 1.9rem); }
+  .accent { color: #d2603a; }
+  .sub { font-weight: 500; }
+
+  .fade-in { opacity: 0; animation: fadeUp 1s forwards; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- buttons ---------- */
+  button {
+    font: inherit; font-size: 1.15rem; font-weight: 900; color: #fff;
+    border: 0; border-radius: 999px; padding: .7em 1.6em; margin-top: 18px;
+    min-height: 52px; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 5px 0 rgba(0,0,0,.18);
+    transition: transform .15s, box-shadow .15s;
+  }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+  .next { background: var(--leaf); }
+  .next.fade-in { animation: fadeUp 1s forwards, pulse 1.8s 2.4s infinite; }
+  .next:not(.fade-in) { animation: pulse 1.8s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  .yes { background: var(--leaf); }
+  .no  { background: #a9a08a; }
+  .btns {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 14px;
+  }
+  #yes { transition: font-size .35s cubic-bezier(.3,1.6,.5,1); }
+
+
+  /* ---------- Ghibli still backdrops (one per page) ---------- */
+  .photo { position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 1.4s;
+           background-size: cover; background-position: center; }
+  .photo::after { content: ""; position: absolute; inset: 0; }
+  .ph1 { background-image: url(images/ghibli-stills/totoro01.jpg); background-position: 30% center; }
+  .ph2 { background-image: url(images/ghibli-stills/howl05.jpg);   background-position: 55% center; }
+  .ph3 { background-image: url(images/ghibli-stills/chihiro11.jpg); background-position: 50% center; }
+  .ph4 { background-image: url(images/ghibli-stills/totoro24.jpg); background-position: 60% center; }
+  .ph1::after { background: linear-gradient(180deg, rgba(255,249,232,.05), rgba(255,249,232,.30)); }
+  .ph2::after { background: linear-gradient(180deg, rgba(255,190,120,.18), rgba(255,150,90,.32)); }
+  .ph3::after { background: linear-gradient(180deg, rgba(20,20,70,.35), rgba(20,20,70,.55)); }
+  .ph4::after { background: linear-gradient(180deg, rgba(255,249,232,.05), rgba(255,249,232,.28)); }
+  body[data-page="p1"] .ph1, body[data-page="p2"] .ph2, body[data-page="p3"] .ph3, body[data-page="p4"] .ph4 { opacity: 1; }
+  .hill, .cloud { display: none; }
+  .card { background: rgba(255,249,232,.88); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+          border-color: rgba(232,217,168,.95); }
+  body[data-page="p3"] .card { background: rgba(255,249,232,.92); }
+
+  @media (max-height: 560px) {
+    .card { padding: 12px 18px 16px; }
+    button { margin-top: 10px; min-height: 44px; }
+  }
+</style>
+</head>
+<body data-scene="day" data-page="p1">
+
+<div class="bg bg-day"></div><div class="bg bg-warm"></div><div class="bg bg-night"></div>
+<div class="photo ph1"></div><div class="photo ph2"></div><div class="photo ph3"></div><div class="photo ph4"></div>
+<div id="scenery">
+  <div class="cloud" style="top:8%;  animation-duration:70s; animation-delay:-20s"></div>
+  <div class="cloud" style="top:22%; animation-duration:95s; animation-delay:-60s; transform:scale(.7)"></div>
+  <div class="cloud" style="top:40%; animation-duration:120s; animation-delay:-5s; transform:scale(.55); opacity:.7"></div>
+  <div class="firefly" style="left:12%; bottom:26%"></div>
+  <div class="firefly" style="left:78%; bottom:32%; animation-delay:-2s"></div>
+  <div class="firefly" style="left:46%; bottom:18%; animation-delay:-4s"></div>
+  <div class="hill h2"></div><div class="hill h3"></div><div class="hill h1"></div>
+</div>
+<div id="sky"></div>
+
+<!-- Page 1 -->
+<section class="page active" id="p1">
+  <div class="card">
+    <h1>詩閔老婆<br>生日快樂!</h1>
+    <p class="sub fade-in" style="animation-delay:.8s">🍃 今天是屬於你的日子 🍃</p>
+    <button class="next fade-in" style="animation-delay:1.4s" data-go="p2">繼續 🌰</button>
+  </div>
+</section>
+
+<!-- Page 2 -->
+<section class="page" id="p2">
+  <div class="card">
+    <p class="big">你的生日到了<br>也代表結婚紀念日也到了 💍</p>
+    <p class="big accent">我們結婚滿三年了喔 ❤️</p>
+    <button class="next" data-go="p3">然後呢? 👀</button>
+  </div>
+</section>
+
+<!-- Page 3 -->
+<section class="page" id="p3">
+  <div class="lantern" style="left:8%; top:20%"></div>
+  <div class="lantern" style="left:88%; top:28%; animation-delay:-1.2s"></div>
+  <div class="lantern" style="left:70%; top:9%; transform:scale(.8); animation-delay:-.6s"></div>
+  <div class="card" id="q">
+    <p class="big">你是否願意每年都跟我一起過<br>生日 & 結婚紀念日呢?</p>
+    <div class="btns">
+      <button class="no" id="no">不願意</button>
+      <button class="yes" id="yes">願意</button>
+    </div>
+  </div>
+</section>
+
+<!-- Page 4 (placeholder for the next step) -->
+<section class="page" id="p4">
+  <div class="card">
+    <h1>我就知道!</h1>
+    <p class="sub">下一關,敬請期待…</p>
+  </div>
+</section>
+
+<script>
+  // ---- floating leaves / acorns ----
+  const sky = document.getElementById('sky');
+  const icons = ['🍃','🌿','🌰','✨','🍀','🌸'];
+  function spawn() {
+    const el = document.createElement('div');
+    el.className = 'floaty';
+    el.textContent = icons[Math.floor(Math.random() * icons.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = 18 + Math.random() * 22 + 'px';
+    el.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+    el.style.setProperty('--rot', (Math.random() * 120 - 60) + 'deg');
+    const d = 7 + Math.random() * 6;
+    el.style.animationDuration = d + 's';
+    sky.appendChild(el);
+    setTimeout(() => el.remove(), d * 1000);
+  }
+  setInterval(spawn, 600);
+
+  // ---- confetti ----
+  function confetti(n = 60) {
+    const set = ['🍃','🌸','✨','🌰','🎈','🍀'];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('div');
+      c.textContent = set[i % set.length];
+      c.style.cssText = `position:fixed;left:50%;top:50%;font-size:${16 + Math.random()*20}px;pointer-events:none;z-index:9;`;
+      document.body.appendChild(c);
+      const a = Math.random() * Math.PI * 2, r = 150 + Math.random() * 350;
+      c.animate([
+        { transform: 'translate(-50%,-50%)', opacity: 1 },
+        { transform: `translate(${Math.cos(a)*r}px,${Math.sin(a)*r + 120}px) rotate(${Math.random()*720}deg)`, opacity: 0 }
+      ], { duration: 1600 + Math.random() * 800, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => c.remove();
+    }
+  }
+
+  // ---- page navigation ----
+  function go(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+    document.body.dataset.page = id;
+    document.body.dataset.scene = {p1:'day', p2:'warm', p3:'night', p4:'day'}[id];
+    if (id === 'p2') confetti(40);
+  }
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+  window.addEventListener('load', () => setTimeout(() => confetti(80), 400));
+
+  // ---- page 3: "不願意" only makes "願意" bigger; only "願意" moves on ----
+  const q = document.getElementById('q');
+  const yes = document.getElementById('yes');
+  let noCount = 0;
+  document.getElementById('no').addEventListener('click', () => {
+    noCount++;
+    q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop');
+    yes.style.fontSize = Math.min(1.15 + noCount * 0.22, 2.8) + 'rem';
+  });
+  yes.addEventListener('click', () => {
+    confetti(120);
+    go('p4');
+  });
+</script>
+</body>
 </html>
